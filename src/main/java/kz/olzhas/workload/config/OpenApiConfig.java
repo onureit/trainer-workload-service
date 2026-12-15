@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @OpenAPIDefinition(
         info = @Info(title = "Trainer Workload API", version = "v1",
-                description = "Monthly training minutes of every trainer. Updated by the Gym CRM service "
-                        + "with a service JWT; trainers can read their own workload with their Gym CRM token."),
+                description = "Monthly training minutes of every trainer. Updated from the Kafka topic that Gym CRM "
+                        + "publishes to; trainers can read their own workload with their Gym CRM token."),
         security = @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH))
 @SecurityScheme(name = OpenApiConfig.BEARER_AUTH, type = SecuritySchemeType.HTTP, scheme = "bearer",
         bearerFormat = "JWT")

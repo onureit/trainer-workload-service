@@ -1,3 +1,10 @@
+spring:
+  kafka:
+    listener:
+      auto-startup: false
+    admin:
+      auto-create: false
+
 eureka:
   client:
     enabled: false
@@ -6,3 +13,7 @@ workload:
   security:
     jwt:
       secret: test-only-secret-key-with-at-least-32-bytes
+  messaging:
+    retry:
+      max-retries: 1
+      initial-interval: 100ms

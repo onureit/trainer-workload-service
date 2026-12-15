@@ -1,0 +1,5 @@
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+    listener:
+      concurrency: 2

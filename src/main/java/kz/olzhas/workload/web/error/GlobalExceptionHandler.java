@@ -10,45 +10,23 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
-import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
-import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.util.stream.Collectors;
-
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ErrorResponse> handleInvalidBody(MethodArgumentNotValidException e,
-            HttpServletRequest request) {
-        String message = e.getBindingResult().getFieldErrors().stream()
-                .map(error -> error.getField() + " " + error.getDefaultMessage())
-                .sorted()
-                .collect(Collectors.joining("; "));
-
-        return respond(HttpStatus.BAD_REQUEST, message, request);
-    }
 
     @ExceptionHandler({HandlerMethodValidationException.class, ConstraintViolationException.class,
             MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ErrorResponse> handleInvalidPath(HttpServletRequest request) {
         return respond(HttpStatus.BAD_REQUEST,
                 "Path parameters are invalid: year must be 2000-2100 and month 1-12.", request);
-    }
-
-    @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpServletRequest request) {
-        return respond(HttpStatus.BAD_REQUEST,
-                "Request body is missing or is not valid JSON of the expected format.", request);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
@@ -72,12 +50,6 @@ public class GlobalExceptionHandler {
             HttpRequestMethodNotSupportedException e, HttpServletRequest request) {
         return respond(HttpStatus.METHOD_NOT_ALLOWED,
                 "Method " + e.getMethod() + " is not supported here.", request);
-    }
-
-    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
-    public ResponseEntity<ErrorResponse> handleUnsupportedMediaType(HttpServletRequest request) {
-        return respond(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-                "Content type is not supported; use application/json.", request);
     }
 
     @ExceptionHandler({NullPointerException.class, IllegalArgumentException.class})

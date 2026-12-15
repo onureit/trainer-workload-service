@@ -1,0 +1,14 @@
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:stg-kafka-1.gym.internal:9093,stg-kafka-2.gym.internal:9093,stg-kafka-3.gym.internal:9093}
+    security:
+      protocol: SASL_SSL
+    properties:
+      sasl.mechanism: SCRAM-SHA-512
+      sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="${KAFKA_USERNAME}" password="${KAFKA_PASSWORD}";
+    listener:
+      concurrency: 2
+
+workload:
+  messaging:
+    replicas: 3
