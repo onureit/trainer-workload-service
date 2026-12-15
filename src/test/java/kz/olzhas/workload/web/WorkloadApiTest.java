@@ -1,5 +1,6 @@
 package kz.olzhas.workload.web;
 
+import kz.olzhas.workload.MongoTestContainer;
 import kz.olzhas.workload.TestTokens;
 import kz.olzhas.workload.messaging.ActionType;
 import kz.olzhas.workload.messaging.TrainerWorkloadMessage;
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -26,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
+@Import(MongoTestContainer.class)
 class WorkloadApiTest {
     private static final AtomicInteger SEQUENCE = new AtomicInteger();
     private static final String URL = "/api/v1/workloads";
@@ -86,7 +89,26 @@ class WorkloadApiTest {
     void workloadCanNoLongerBeUpdatedOverRest() throws Exception {
         mvc.perform(post(URL).header("Authorization", "Bearer " + TestTokens.service())
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isMethodNotAllowed());
+    }
+
+    @Test
+    void servicesCanFindTrainersByFirstAndLastName() throws Exception {
+        String trainer = newTrainer();
+        service.process(new TrainerWorkloadMessage(trainer, "Searchable", "Person", true, LocalDate.of(2026, 12, 20),
+                25, ActionType.ADD));
+
+        mvc.perform(get(URL).param("firstName", "Searchable").param("lastName", "Person")
+                        .header("Authorization", "Bearer " + TestTokens.service()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].trainerUsername").value(trainer))
+                .andExpect(jsonPath("$[0].years[0].months[0].trainingSummaryDuration").value(25));
+        mvc.perform(get(URL).param("firstName", "Searchable").param("lastName", "Person")
+                        .header("Authorization", "Bearer " + TestTokens.user(trainer)))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(URL).param("firstName", "Searchable")
+                        .header("Authorization", "Bearer " + TestTokens.service()))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -126,7 +148,8 @@ class WorkloadApiTest {
     void swaggerContractListsOnlyTheReadEndpoints() throws Exception {
         mvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.paths['/api/v1/workloads']").doesNotExist())
+                .andExpect(jsonPath("$.paths['/api/v1/workloads'].post").doesNotExist())
+                .andExpect(jsonPath("$.paths['/api/v1/workloads'].get").exists())
                 .andExpect(jsonPath("$.paths['/api/v1/workloads/{username}/years/{year}/months/{month}'].get")
                         .exists());
     }

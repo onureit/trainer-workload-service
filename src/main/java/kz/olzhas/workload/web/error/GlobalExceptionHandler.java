@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -23,10 +24,10 @@ public class GlobalExceptionHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler({HandlerMethodValidationException.class, ConstraintViolationException.class,
-            MethodArgumentTypeMismatchException.class})
-    public ResponseEntity<ErrorResponse> handleInvalidPath(HttpServletRequest request) {
-        return respond(HttpStatus.BAD_REQUEST,
-                "Path parameters are invalid: year must be 2000-2100 and month 1-12.", request);
+            MethodArgumentTypeMismatchException.class, MissingServletRequestParameterException.class})
+    public ResponseEntity<ErrorResponse> handleInvalidParameters(HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, "Request parameters are invalid: year must be 2000-2100, "
+                + "month 1-12, firstName and lastName are required and must not be blank.", request);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)

@@ -1,5 +1,7 @@
 package kz.olzhas.workload.messaging;
 
+import jakarta.validation.ConstraintViolationException;
+
 import org.apache.kafka.clients.admin.NewTopic;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,7 +27,7 @@ public class KafkaConfig {
     /**
      * Picked up by Spring Boot's listener container factory. A failed record is retried with an exponential
      * back-off; after the last retry it is logged and skipped so the partition is not blocked. Records that
-     * cannot be deserialized are not retried at all.
+     * cannot be deserialized, or documents that fail validation, are not retried at all.
      */
     @Bean
     public DefaultErrorHandler kafkaErrorHandler(WorkloadMessagingProperties properties,
@@ -37,6 +39,7 @@ public class KafkaConfig {
         backOff.setMaxInterval(retry.maxInterval().toMillis());
         DefaultErrorHandler errorHandler = new DefaultErrorHandler(failedMessageLogger, backOff);
         errorHandler.setRetryListeners(failedMessageLogger);
+        errorHandler.addNotRetryableExceptions(ConstraintViolationException.class);
 
         return errorHandler;
     }
