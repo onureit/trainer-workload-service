@@ -1,4 +1,7 @@
 spring:
+  data:
+    mongodb:
+      uri: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@localhost:27017/trainer_workload?authSource=admin
   config:
     import: optional:file:.env[.properties],optional:file:../gym-crm-system/.env[.properties]
   kafka:

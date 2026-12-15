@@ -2,23 +2,21 @@ package kz.olzhas.workload.repository;
 
 import kz.olzhas.workload.model.TrainerWorkload;
 
-import org.springframework.stereotype.Repository;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
 
-@Repository
-public class TrainerWorkloadRepository {
-    private final Map<String, TrainerWorkload> storage = new ConcurrentHashMap<>();
+/**
+ * Search by trainer username uses the unique index on {@code trainerUsername}; {@link #save} inserts a new
+ * document or updates the one of that username (optimistic locking on {@code version}).
+ */
+public interface TrainerWorkloadRepository extends MongoRepository<TrainerWorkload, String> {
 
-    public Optional<TrainerWorkload> findByUsername(String username) {
-        return Optional.ofNullable(storage.get(username));
-    }
+    Optional<TrainerWorkload> findByUsername(String username);
 
-    public TrainerWorkload save(TrainerWorkload workload) {
-        storage.put(workload.getUsername(), workload);
-
-        return workload;
-    }
+    /**
+     * Uses the compound index on trainer first and last name.
+     */
+    List<TrainerWorkload> findByFirstNameAndLastName(String firstName, String lastName);
 }

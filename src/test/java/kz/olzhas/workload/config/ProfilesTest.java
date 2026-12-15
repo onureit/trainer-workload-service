@@ -29,6 +29,22 @@ class ProfilesTest {
     }
 
     @Test
+    void everyEnvironmentHasItsOwnMongoDatabaseWithoutHardcodedCredentials() throws IOException {
+        Set<Object> databases = new HashSet<>();
+        for (String environment : ENVIRONMENTS) {
+            String uri = String.valueOf(load("application-" + environment + ".yml")
+                    .getProperty("spring.data.mongodb.uri"));
+            assertThat(uri).as(environment).contains("MONGO_");
+            databases.add(uri);
+        }
+
+        assertThat(databases).as("each environment points to its own database").hasSize(ENVIRONMENTS.size());
+        assertThat(load("application-prod.yml").getProperty("spring.data.mongodb.uri")).isEqualTo("${MONGO_URI}");
+        assertThat(String.valueOf(load("application-stg.yml").getProperty("spring.data.mongodb.uri")))
+                .contains("tls=true");
+    }
+
+    @Test
     void consumersShareOneGroupAndReadJsonSafely() throws IOException {
         PropertySource<?> common = load("application.yml");
 

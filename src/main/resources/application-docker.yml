@@ -1,4 +1,7 @@
 spring:
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/trainer_workload?authSource=admin}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
     listener:

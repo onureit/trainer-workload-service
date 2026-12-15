@@ -1,4 +1,7 @@
 spring:
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://${MONGO_USER}:${MONGO_PASSWORD}@stg-mongo-1.gym.internal:27017,stg-mongo-2.gym.internal:27017,stg-mongo-3.gym.internal:27017/trainer_workload_stg?replicaSet=rs0&tls=true&authSource=admin}
   kafka:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:stg-kafka-1.gym.internal:9093,stg-kafka-2.gym.internal:9093,stg-kafka-3.gym.internal:9093}
     security:

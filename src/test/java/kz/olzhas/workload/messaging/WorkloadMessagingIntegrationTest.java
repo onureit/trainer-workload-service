@@ -1,5 +1,6 @@
 package kz.olzhas.workload.messaging;
 
+import kz.olzhas.workload.MongoTestContainer;
 import kz.olzhas.workload.repository.TrainerWorkloadRepository;
 import kz.olzhas.workload.service.TrainerWorkloadService;
 
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.context.annotation.Import;
 import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
@@ -33,6 +35,7 @@ import static org.mockito.Mockito.mockingDetails;
  */
 @SpringBootTest(properties = {"spring.kafka.listener.auto-startup=true", "spring.kafka.admin.auto-create=true"})
 @ActiveProfiles("test")
+@Import(MongoTestContainer.class)
 @EmbeddedKafka(partitions = 1, topics = "trainer-workload", bootstrapServersProperty = "spring.kafka.bootstrap-servers")
 class WorkloadMessagingIntegrationTest {
     private static final long WAIT_MS = Duration.ofSeconds(20).toMillis();
