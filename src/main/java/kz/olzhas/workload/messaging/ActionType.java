@@ -1,4 +1,4 @@
-package kz.olzhas.workload.web.dto;
+package kz.olzhas.workload.messaging;
 
 public enum ActionType {
     ADD,

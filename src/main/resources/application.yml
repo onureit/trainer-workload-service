@@ -1,8 +1,21 @@
 spring:
   application:
     name: trainer-workload-service
-  config:
-    import: optional:file:.env[.properties],optional:file:../gym-crm-system/.env[.properties]
+  profiles:
+    default: local
+  kafka:
+    consumer:
+      group-id: ${WORKLOAD_CONSUMER_GROUP:trainer-workload-service}
+      auto-offset-reset: earliest
+      key-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.key.delegate.class: org.apache.kafka.common.serialization.StringDeserializer
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.type.mapping: trainerWorkload:kz.olzhas.workload.messaging.TrainerWorkloadMessage
+        spring.json.trusted.packages: kz.olzhas.workload.messaging
+    listener:
+      ack-mode: record
 
 server:
   port: ${SERVER_PORT:8081}
@@ -23,6 +36,15 @@ workload:
   security:
     jwt:
       secret: ${JWT_SECRET}
+  messaging:
+    topic: ${WORKLOAD_TOPIC:trainer-workload}
+    partitions: 3
+    replicas: 1
+    retry:
+      max-retries: 3
+      initial-interval: 1s
+      multiplier: 2
+      max-interval: 30s
 
 management:
   endpoints:

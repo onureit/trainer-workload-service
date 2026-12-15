@@ -1,0 +1,9 @@
+spring:
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:dev-kafka.gym.internal:9092}
+    listener:
+      concurrency: 1
+
+logging:
+  level:
+    kz.olzhas: DEBUG

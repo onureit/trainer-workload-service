@@ -1,0 +1,11 @@
+spring:
+  config:
+    import: optional:file:.env[.properties],optional:file:../gym-crm-system/.env[.properties]
+  kafka:
+    bootstrap-servers: localhost:9092
+    listener:
+      concurrency: 1
+
+logging:
+  level:
+    kz.olzhas: DEBUG

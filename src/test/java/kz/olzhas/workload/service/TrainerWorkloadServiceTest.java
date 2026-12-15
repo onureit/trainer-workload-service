@@ -1,8 +1,8 @@
 package kz.olzhas.workload.service;
 
 import kz.olzhas.workload.repository.TrainerWorkloadRepository;
-import kz.olzhas.workload.web.dto.ActionType;
-import kz.olzhas.workload.web.dto.TrainerWorkloadRequest;
+import kz.olzhas.workload.messaging.ActionType;
+import kz.olzhas.workload.messaging.TrainerWorkloadMessage;
 import kz.olzhas.workload.web.dto.TrainerWorkloadResponse;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -73,7 +73,7 @@ class TrainerWorkloadServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
-    private static TrainerWorkloadRequest request(ActionType action, int minutes, boolean active) {
-        return new TrainerWorkloadRequest("Jane.Doe", "Jane", "Doe", active, DATE, minutes, action);
+    private static TrainerWorkloadMessage request(ActionType action, int minutes, boolean active) {
+        return new TrainerWorkloadMessage("Jane.Doe", "Jane", "Doe", active, DATE, minutes, action);
     }
 }

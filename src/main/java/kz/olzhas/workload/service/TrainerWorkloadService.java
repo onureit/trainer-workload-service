@@ -2,9 +2,9 @@ package kz.olzhas.workload.service;
 
 import kz.olzhas.workload.model.TrainerWorkload;
 import kz.olzhas.workload.repository.TrainerWorkloadRepository;
-import kz.olzhas.workload.web.dto.ActionType;
+import kz.olzhas.workload.messaging.ActionType;
 import kz.olzhas.workload.web.dto.MonthlyWorkloadResponse;
-import kz.olzhas.workload.web.dto.TrainerWorkloadRequest;
+import kz.olzhas.workload.messaging.TrainerWorkloadMessage;
 import kz.olzhas.workload.web.dto.TrainerWorkloadResponse;
 
 import org.slf4j.Logger;
@@ -21,7 +21,7 @@ public class TrainerWorkloadService {
         this.repository = repository;
     }
 
-    public synchronized void process(TrainerWorkloadRequest request) {
+    public synchronized void process(TrainerWorkloadMessage request) {
         TrainerWorkload workload = repository.findByUsername(request.trainerUsername())
                 .orElseGet(() -> new TrainerWorkload(request.trainerUsername(),
                         request.trainerFirstName(), request.trainerLastName(), request.isActive()));
