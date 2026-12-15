@@ -26,6 +26,17 @@ public final class TestTokens {
         return builder("gym-crm", secret).claim("role", "SERVICE").compact();
     }
 
+    public static String expired(String username) {
+        Instant past = Instant.now().minusSeconds(600);
+
+        return Jwts.builder()
+                .subject(username)
+                .issuedAt(Date.from(past))
+                .expiration(Date.from(past.plusSeconds(60)))
+                .signWith(Keys.hmacShaKeyFor(SECRET.getBytes(StandardCharsets.UTF_8)))
+                .compact();
+    }
+
     private static JwtBuilder builder(String subject, String secret) {
         Instant now = Instant.now();
 

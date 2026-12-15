@@ -93,6 +93,30 @@ mvn verify
 Runs the tests and checks JaCoCo line coverage (at least 80%). Docker must be running (Testcontainers starts
 `mongo:7.0`).
 
+| Layer | What runs | Where |
+|-------|-----------|-------|
+| Unit | Model, service, listener, aspect, security (JUnit 5, Mockito, AssertJ); repository against MongoDB in Testcontainers | `src/test/java/kz/olzhas/workload/**` |
+| Component (Cucumber) | The whole service over real HTTP and Kafka: embedded Kafka broker in place of Gym CRM, MongoDB in Testcontainers | [features/component](src/test/resources/features/component), glue in `kz.olzhas.workload.component` |
+
+The cross-service integration scenarios (Gym CRM → Kafka → this service → MongoDB) are in
+[gym-crm-system](https://github.com/onureit/gym-crm-system) (`mvn verify -Pintegration`), next to the Docker
+environment they run against.
+
+Selecting component scenarios by tag (report: `target/cucumber/component.html`):
+
+```
+mvn test -Dtest=ComponentTest                                                  # all component scenarios
+mvn test -Dtest=ComponentTest -Dcucumber.filter.tags="@workload-events"        # Kafka events
+mvn test -Dtest=ComponentTest -Dcucumber.filter.tags="@get-monthly-workload"   # one endpoint
+mvn test -Dtest=ComponentTest -Dcucumber.filter.tags="@security or @negative"  # security and negative scenarios
+```
+
+| Tag | Scenarios |
+|-----|-----------|
+| `@workload-events` | `ADD` / `DELETE` events from Kafka, invalid and unreadable messages |
+| `@workload-api`: `@get-workload`, `@get-monthly-workload`, `@search-by-name` | `GET /api/v1/workloads/{username}`, `.../years/{year}/months/{month}`, `GET /api/v1/workloads?firstName&lastName` |
+| `@positive`, `@negative`, `@edge`, `@security` | kind of scenario |
+
 ## Run locally
 
 Environment variables:
